@@ -1,5 +1,7 @@
 # Sumi, a living theme for T3 Code
 
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy%20me%20a%20coffee-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/yotam1001)
+
 An ink-wash landscape on brown paper that reacts to the agent. Mist drifts through the valley, geese cross the sky, and a pine on the cliff sways in the wind. While the agent works, the wind picks up. Every message you send is written out in your bubble with a gold pen nib.
 
 ![Sumi in T3 Code](media/screenshot.png)

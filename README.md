@@ -14,13 +14,13 @@ An ink-wash landscape on brown paper that reacts to the agent. Mist drifts throu
 - **It follows the agent.** The wind rises while a turn is running and settles when it ends.
 - **A pen on send.** When your message lands in the chat, it is written out line by line, with a short shimmer of fresh ink.
 - **Paper for every piece of text.** Replies sit on soft-edged sheets of paper with a dry-brush mark. Your messages are indigo cloth. Code, work rows and status lines are toned paper with a vermilion edge.
-- **Quiet on the GPU.** The scene runs at 30 fps at reduced resolution, pauses when the window is hidden, and stops if Windows animations are turned off.
+- **Quiet on the GPU.** The scene runs at 30 fps at reduced resolution, pauses when the window is hidden, and stops if animations are turned off (Windows "Show animations", macOS "Reduce motion").
 
-## Install (Windows)
+## Install (Windows and macOS)
 
 You need [T3 Code](https://github.com/pingdotgg/t3code) and Python 3.9 or newer.
 
-1. Quit T3 Code completely.
+1. Quit T3 Code completely (on macOS you can also install while it runs and restart it afterwards).
 2. Run:
    ```
    git clone https://github.com/yotam1001/t3code-sumi
@@ -38,7 +38,7 @@ An app update replaces T3 Code's files and removes the theme. Run `python instal
 | `python install.py status` | Show whether Sumi is installed |
 | `python install.py restore` | Put the original T3 Code files back |
 
-If T3 Code is installed somewhere else, set `T3CODE_ASAR` to the path of its `resources\server.asar`.
+On macOS the installer finds `T3 Code.app` or `T3 Code (Beta).app` in Applications and keeps its backup in `~/Library/Application Support/t3code-sumi`. If T3 Code is installed somewhere else, set `T3CODE_ASAR` to the path of its `resources\server.asar` (Windows) or `T3 Code.app/Contents/Resources/app.asar` (macOS).
 
 ## How it works
 

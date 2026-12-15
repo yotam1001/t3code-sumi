@@ -18,6 +18,9 @@
     const s = { working: 0, busy: 0, typing: 0, pulse: 0, px: .5, py: .5, hour: 12, t: 0 };
     const target = { working: 0, busy: 0, px: .5, py: .5 };
     let typedAt = -1e9, sentAt = -1e9, current = null;
+    // Your message bubbles. T3 Code 0.1.8 dropped data-user-message-bubble; the bubble is now the rounded
+    // message-coloured box inside a user row. Both are matched so older and newer builds work.
+    const BUBBLE = '[data-user-message-bubble], [data-message-role="user"] .rounded-2xl.text-message-foreground[class*="max-w-"]';
 
     addEventListener('pointermove', e => { target.px = e.clientX / innerWidth; target.py = e.clientY / innerHeight; }, { passive: true });
     document.addEventListener('keydown', e => {
@@ -40,7 +43,7 @@
     const matches = () => {
       if (!armedText) return 0;
       let n = 0;
-      document.querySelectorAll('[data-user-message-bubble]').forEach(b => { if (norm(b.textContent).includes(armedText)) n++; });
+      document.querySelectorAll(BUBBLE).forEach(b => { if (norm(b.textContent).includes(armedText)) n++; });
       return n;
     };
     function arm() {
@@ -55,7 +58,7 @@
       if (n > armedCount) { sentAt = performance.now(); armedAt = -1e9; }
     }
     function poll() {
-      target.working = document.querySelector('[data-timeline-row-kind="work-live"]') ? 1 : 0;
+      target.working = document.querySelector('[data-timeline-row-kind="work-live"], [data-timeline-row-kind="working"]') ? 1 : 0;
       target.busy = target.working || document.querySelector('[data-sidebar-row="shelf:working"]') ? 1 : 0;
       const d = new Date();
       s.hour = d.getHours() + d.getMinutes() / 60;
@@ -131,6 +134,7 @@
       restart() { stop(); check(); },
       signals: s,
       target,
+      bubbles: BUBBLE,
     };
     new MutationObserver(check).observe(root, { attributes: true, attributeFilter: ['data-theme-id'] });
     reduced.addEventListener && reduced.addEventListener('change', () => { stop(); check(); });

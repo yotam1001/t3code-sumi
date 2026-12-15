@@ -165,13 +165,14 @@ void main(){
   let pen = null;
   function endPen() { if (pen) { pen.c.remove(); pen = null; } }
   function measure(b) {                                   // the bubble's text lines, in viewport pixels
-    const lines = [], tw = document.createTreeWalker(b, NodeFilter.SHOW_TEXT), rg = document.createRange();
+    const body = b.querySelector('[data-user-message-body]') || b, box = b.getBoundingClientRect();
+    const lines = [], tw = document.createTreeWalker(body, NodeFilter.SHOW_TEXT), rg = document.createRange();
     let chars = 0;
     for (let n = tw.nextNode(); n; n = tw.nextNode()) {
       if (!n.nodeValue.trim()) continue;
       chars += n.nodeValue.length; rg.selectNodeContents(n);
       for (const q of rg.getClientRects()) {
-        if (q.width < 1 || q.height < 6) continue;
+        if (q.width < 1 || q.height < 6 || q.top >= box.bottom - 2 || q.bottom <= box.top) continue;   // skip text folded out of view
         const L = lines.find(l => Math.abs(l.top - q.top) < q.height * .5);
         if (L) { L.left = Math.min(L.left, q.left); L.right = Math.max(L.right, q.right); L.bottom = Math.max(L.bottom, q.bottom); }
         else lines.push({ top: q.top, bottom: q.bottom, left: q.left, right: q.right });
@@ -182,7 +183,7 @@ void main(){
   }
   function startPen() {
     endPen();
-    const all = document.querySelectorAll('[data-user-message-bubble]'), b = all[all.length - 1];
+    const all = document.querySelectorAll(__ogScenes.bubbles || '[data-user-message-bubble], [data-message-role="user"] .rounded-2xl.text-message-foreground[class*="max-w-"]'), b = all[all.length - 1];
     if (!b) return;
     const c = document.createElement('canvas');
     c.className = 'og-pen';

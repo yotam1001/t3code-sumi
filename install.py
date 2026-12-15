@@ -1,4 +1,4 @@
-"""Install, update or remove the Sumi theme for T3 Code (Windows).
+"""Install, update or remove the Sumi theme for T3 Code (Windows and macOS).
 
     python install.py            # build and install (quit T3 Code first)
     python install.py check      # build and verify the patch without writing anything
@@ -14,7 +14,8 @@ What it does
   * Adds "Sumi" to T3 Code's theme menu (~/.t3/userdata/themes/sumi.json). Pick it there.
 
 An app update replaces the archive and removes the theme; run this again afterwards.
-Set T3CODE_ASAR to point at a different server.asar if your install lives elsewhere.
+Set T3CODE_ASAR to point at a different archive if your install lives elsewhere
+(server.asar on Windows, T3 Code.app/Contents/Resources/app.asar on macOS).
 """
 import hashlib
 import json
@@ -28,8 +29,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 THEME_ID = 'sumi'
-LOCAL = Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData' / 'Local'))
-ARCHIVE = Path(os.environ.get('T3CODE_ASAR', LOCAL / 'Programs' / 't3code' / 'resources' / 'server.asar'))
+MAC = sys.platform == 'darwin'
+
+
+def default_archive():
+    if not MAC:
+        return LOCAL / 'Programs' / 't3code' / 'resources' / 'server.asar'
+    # macOS: the app bundle carries the interface in Contents/Resources/app.asar
+    for app in ('T3 Code.app', 'T3 Code (Beta).app'):
+        for apps in (Path('/Applications'), Path.home() / 'Applications'):
+            candidate = apps / app / 'Contents' / 'Resources' / 'app.asar'
+            if candidate.exists():
+                return candidate
+    return Path('/Applications/T3 Code.app/Contents/Resources/app.asar')
+
+
+LOCAL = Path.home() / 'Library' / 'Application Support' if MAC else \
+    Path(os.environ.get('LOCALAPPDATA', Path.home() / 'AppData' / 'Local'))
+ARCHIVE = Path(os.environ.get('T3CODE_ASAR') or default_archive())
 STATE = LOCAL / 't3code-sumi'
 MANIFEST = STATE / 'installed.json'
 MENU = Path.home() / '.t3' / 'userdata' / 'themes' / f'{THEME_ID}.json'
@@ -205,6 +222,10 @@ def find_targets(tree, payload):
 
 
 def t3_running():
+    if MAC:
+        # replacing the archive is safe while the app runs (it keeps the old file open);
+        # the new theme takes effect on the next launch
+        return False
     if os.name != 'nt':
         return False
     out = subprocess.run(['tasklist', '/FO', 'CSV', '/NH'], capture_output=True, text=True).stdout.lower()
@@ -311,7 +332,7 @@ def main():
                                     'patchedSha256': digest(result), 'themeSha256': revision}, indent=2))
     MENU.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(ROOT / 'sumi' / 'menu-entry.json', MENU)
-    print('Sumi installed. Open T3 Code and pick "Sumi" in its theme menu.')
+    print('Sumi installed. ' + ('Restart' if MAC else 'Open') + ' T3 Code and pick "Sumi" in its theme menu.')
 
 
 if __name__ == '__main__':
